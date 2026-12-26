@@ -14,7 +14,7 @@ h1{font-size:15px;letter-spacing:.35em;text-align:center;color:#d4af37;font-weig
 .btn{display:block;width:100%;max-width:340px;margin:26px auto 0;padding:15px;background:linear-gradient(180deg,#2a2160,#1b1545);color:#f2ecdf;border:1px solid #d4af37;border-radius:999px;font-size:16px;letter-spacing:.2em;font-family:inherit;cursor:pointer}
 .btn:active{transform:scale(.98)}
 .sub{display:block;text-align:center;margin-top:18px;color:#9d92c9;font-size:13px;text-decoration:none}
-.fan{display:flex;justify-content:center;margin:36px 0 8px;height:230px}
+.fan{display:flex;justify-content:center;margin:36px 0 34px;height:230px}
 .fan img{width:118px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.6);cursor:pointer;transition:transform .25s;margin:0 -26px}
 .fan img:nth-child(1){transform:rotate(-18deg) translateY(26px)}
 .fan img:nth-child(2){transform:rotate(-9deg) translateY(8px)}
@@ -523,14 +523,21 @@ $("dlBtn").onclick=()=>{
     const x=c.getContext("2d");
     if(reversed){x.translate(c.width/2,c.height/2);x.rotate(Math.PI);x.drawImage(im,-c.width/2,-c.height/2);}
     else x.drawImage(im,0,0);
-    const a=document.createElement("a");
-    a.download="yoi-tarot-"+current.en.toLowerCase().replace(/ /g,"-")+(reversed?"-reversed":"")+".jpg";
-    a.href=c.toDataURL("image/jpeg",0.92);a.click();
+    const name="yoi-tarot-"+current.en.toLowerCase().replace(/ /g,"-")+(reversed?"-reversed":"")+".jpg";
+    c.toBlob(async blob=>{
+      const file=new File([blob],name,{type:"image/jpeg"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:"宵のタロット"});return;}catch(e){if(e.name==="AbortError")return;}
+      }
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");a.href=url;a.download=name;a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+    },"image/jpeg",0.92);
   };
   im.src=current.img;
 };
 $("shareBtn").onclick=()=>{
-  const t="今夜の1枚は「"+current.num+" "+current.jp+"」"+(reversed?"逆位置":"正位置")+"でした🦊\n宵のタロット｜鬼灯家の夜の書斎";
+  const t="今夜の1枚は「"+current.num+" "+current.jp+"」"+(reversed?"逆位置":"正位置")+"でした🦊\n宵のタロット｜鬼灯家の夜の書斎\nhttps://shinkai-mogura.github.io/yoi-tarot/";
   window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(t),"_blank");
 };
 </script>
